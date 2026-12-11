@@ -2,6 +2,8 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -10,7 +12,7 @@ from django.views.decorators.http import require_POST
 from core.models import Categoria, TipoSolicitud
 from core.services import ReglaNegocio
 from cuentas.models import IntentoAcceso
-from cuentas.roles import rol_de, vista_permitida
+from cuentas.roles import ADMIN, rol_de, vista_permitida
 
 from . import services
 from .models import Configuracion
@@ -22,7 +24,7 @@ gestion = vista_permitida("gestion")
 
 
 def _ctx(seccion, **kw):
-    return {"vista": "gestion", "seccion": seccion, **kw}
+    return {"vista": "gestion_usuarios" if seccion == "usuarios" else "gestion", "seccion": seccion, **kw}
 
 
 def _guardar_config(request, form_class, seccion, plantilla, mensaje, **extra):
@@ -114,14 +116,16 @@ def catalogo_eliminar(request, cual, pk):
 
 
 # ------------------------------------------------------------------ usuarios
-@gestion
+@login_required
 def usuarios(request):
+    if rol_de(request.user) != ADMIN:
+        raise PermissionDenied
     form = UsuarioNuevoForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         u = services.crear_usuario(form.cleaned_data)
         messages.success(request, f"Usuario {u.username} creado")
         return redirect("gestion_usuarios")
-    lista = User.objects.order_by("username").prefetch_related("groups")
+    lista = User.objects.filter(is_superuser=False).order_by("username").prefetch_related("groups")
     google_ids = set()
     if settings.ALLAUTH_INSTALADO:
         from allauth.socialaccount.models import SocialAccount
@@ -147,10 +151,12 @@ def usuario_editar(request, pk):
         "usuarios", form=form, titulo=f"Editar usuario · {u.username}", volver=reverse("gestion_usuarios")))
 
 
-@gestion
+@login_required
 @require_POST
 def usuario_activar(request, pk):
-    u = get_object_or_404(User, pk=pk)
+    if rol_de(request.user) != ADMIN:
+        raise PermissionDenied
+    u = get_object_or_404(User, pk=pk, is_superuser=False)
     try:
         activo = services.alternar_activo(u, request.user)
     except ReglaNegocio as e:

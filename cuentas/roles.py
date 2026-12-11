@@ -10,12 +10,13 @@ ADMIN, COORDINACION, RECEPCION, PROFESOR = "Administración", "Coordinación", "
 VISTAS = {
     "inicio": "Inicio", "talleres": "Talleres", "participantes": "Participantes",
     "inscripciones": "Inscripciones", "asistencia": "Asistencia", "reportes": "Reportes",
+    "atencion": "Atención", "gestion_usuarios": "Usuarios",
 }
 ROLES = {
-    RECEPCION: ["inicio", "talleres", "participantes", "inscripciones"],
+    RECEPCION: ["inicio", "talleres", "participantes", "inscripciones", "atencion"],
     PROFESOR: ["inicio", "talleres", "inscripciones", "asistencia"],
     COORDINACION: ["inicio", "talleres"],
-    ADMIN: ["inicio", "reportes"],
+    ADMIN: ["inicio", "reportes", "gestion_usuarios"],
 }
 ETIQUETAS_MENU = {
     (COORDINACION, "inicio"): "Resumen de talleres",

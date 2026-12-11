@@ -144,7 +144,7 @@ class PermisosTests(Base):
 
     def test_matriz_de_acceso(self):
         casos = {
-            self.recepcion: {"talleres": 200, "participantes": 200, "inscripciones": 200, "atencion": 403,
+            self.recepcion: {"talleres": 200, "participantes": 200, "inscripciones": 200, "atencion": 200,
                              "reportes": 403, "asistencia": 403, "profesores": 403, "gestion_marca": 403},
             self.profesor: {"talleres": 200, "asistencia": 200, "inscripciones": 200, "participantes": 403,
                             "atencion": 403, "profesores": 403, "reportes": 403},
@@ -153,7 +153,7 @@ class PermisosTests(Base):
                                 "participantes": 403, "gestion_marca": 403},
             self.admin: {"reportes": 200, "talleres": 403, "taller_nuevo": 403, "participantes": 403,
                          "inscripciones": 403, "asistencia": 403, "atencion": 403, "profesores": 403,
-                         "gestion_marca": 403},
+                         "gestion_marca": 403, "gestion_usuarios": 200},
         }
         for usuario, vistas in casos.items():
             self.client.force_login(usuario)
@@ -184,11 +184,11 @@ class PermisosTests(Base):
         self.client.force_login(self.recepcion)
         r = self.client.get(reverse("inicio"))
         self.assertEqual([etiqueta for _, etiqueta in r.context["menu"]],
-                         ["Inicio", "Talleres", "Participantes", "Inscripciones"])
+                         ["Inicio", "Talleres", "Participantes", "Inscripciones", "Atención"])
 
         self.client.force_login(self.admin)
         r = self.client.get(reverse("inicio"))
-        self.assertEqual([etiqueta for _, etiqueta in r.context["menu"]], ["Inicio", "Reportes"])
+        self.assertEqual([etiqueta for _, etiqueta in r.context["menu"]], ["Inicio", "Reportes", "Usuarios"])
         r = self.client.get(reverse("reportes"))
         self.assertIn("Reportes", r.content.decode().split("</header>", 1)[0])
 
@@ -352,8 +352,12 @@ class AsistenciaTests(Base):
 
 
 class AtencionTests(Base):
-    def test_atencion_no_es_accesible_para_los_roles_del_caso(self):
-        for usuario in (self.recepcion, self.profesor, self.coordinacion, self.admin):
+    def test_atencion_es_accesible_para_recepcion(self):
+        self.client.force_login(self.recepcion)
+        self.assertEqual(self.client.get(reverse("atencion")).status_code, 200)
+
+    def test_atencion_no_es_accesible_para_profesor_coordinacion_y_admin(self):
+        for usuario in (self.profesor, self.coordinacion, self.admin):
             self.client.force_login(usuario)
             self.assertEqual(self.client.get(reverse("atencion")).status_code, 403, usuario.username)
 

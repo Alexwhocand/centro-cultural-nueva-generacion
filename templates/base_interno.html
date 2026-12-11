@@ -32,6 +32,7 @@ h.setAttribute('data-bs-theme',d?'dark':'light')})();
     {% elif vista == "inscripciones" %}{% if rol == "Profesor" %}Padrón de mis talleres{% else %}Inscripciones{% endif %}
     {% elif vista == "profesores" %}Profesores
     {% elif vista == "reportes" %}Reportes
+    {% elif vista == "gestion_usuarios" %}Usuarios
     {% elif vista == "gestion" %}Gestión del centro
     {% elif titulo %}{{ titulo }}
     {% else %}Centro Cultural{% endif %}

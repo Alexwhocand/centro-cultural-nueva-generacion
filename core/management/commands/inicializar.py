@@ -31,6 +31,8 @@ class Command(BaseCommand):
         if creado or forzar:
             adm.set_password(p)
         adm.is_active = True
+        adm.is_staff = False
+        adm.is_superuser = False
         adm.save()
         adm.groups.add(Group.objects.get(name=ADMIN))
         if creado:
